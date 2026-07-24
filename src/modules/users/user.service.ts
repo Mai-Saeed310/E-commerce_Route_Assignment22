@@ -15,7 +15,7 @@ import radisService from 'src/redis/radis.service';
 import { EventEnum } from 'src/common/enum/event.enum';
 import { randomUUID } from 'node:crypto';
 import { providerEnum, roleEnum } from 'src/common/enum/user.enum';
-import TokenService from 'src/common/token/token';
+import TokenService from 'src/common/token/token.service';
 
 @Injectable()
 export class UserService {

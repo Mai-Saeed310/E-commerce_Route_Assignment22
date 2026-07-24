@@ -1,7 +1,13 @@
-import { Body, Controller, Get, Post, UsePipes, ValidationPipe } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req, UseGuards, UsePipes, ValidationPipe } from "@nestjs/common";
 import { UserService } from "./user.service";
 import { ZodValidationPipe } from "src/common/pipes/user.pipe";
 import { confirmEmailDto, CreateUserDto, SignInDto } from "./DTO/createUser.dto";
+import { AuthGuard } from "src/common/middleware/auth.guard";
+import { Roles } from "src/common/middleware/roles.decorator";
+import { RolesGuard } from "src/common/middleware/authorization.guard";
+import { type IRequest } from "src/common/middleware/authentication";
+import { User } from "./user.decorator";
+import { Auth } from "src/common/middleware/auth.decorator";
 
 @Controller('users')
 // @UsePipes(new ValidationPipe({whitelist:true}))
@@ -34,8 +40,16 @@ export class UserController{
     return this.UserService.confirmEmail(body)
     }
 
+    // @Get()
+    // @UseGuards(AuthGuard,RolesGuard)
+    // @Roles(['admin'])
+    // getUsers(@Req() req: any){
+    //     return this.UserService.getUsers()
+    // }
+
     @Get()
-    getUsers(){
+    @Auth("admin")
+    getUsers(@Req() req: any){
         return this.UserService.getUsers()
     }
 
@@ -45,6 +59,16 @@ export class UserController{
     return this.UserService.signIn(body)
     }
 
+    @Get("get-profile")
+    @UseGuards(AuthGuard)
+    getProfile(@User() user ) {
+    return user;
+    }
 
+    // @Get("get-profile")
+    // @UseGuards(AuthGuard)
+    // getProfile(@Req() req: IRequest) {
+    // return req.user;
+    // }
 
 }
