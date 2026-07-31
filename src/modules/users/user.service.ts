@@ -1,3 +1,4 @@
+import { S3Service } from './../../utiliti/service/S3.service';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -24,6 +25,7 @@ export class UserService {
     private readonly UserRepository: UserRepository,
     private readonly radisService: radisService,
     private readonly tokenService: TokenService,
+    private readonly S3Service: S3Service,
 
   ) {}
 
@@ -128,5 +130,8 @@ const refresh_token = await this.tokenService.GenerateToken({
 return ({access_token,refresh_token})
 }
 
+async uploadProfilePictureAWS (file: Express.Multer.File){
+return this.S3Service.uploadFile({file, path: "users"})
+}
 
 }

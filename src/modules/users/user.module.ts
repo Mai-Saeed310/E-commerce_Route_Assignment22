@@ -9,9 +9,15 @@ import { RedisModule } from 'src/redis/redis.module';
 import { JwtService } from '@nestjs/jwt';
 import { Authentication } from 'src/common/middleware/authentication';
 import TokenService from 'src/common/token/token.service';
+import { MulterModule } from '@nestjs/platform-express';
+import { S3Service } from 'src/utiliti/service/S3.service';
 
 @Module({
-  imports: [UserModel],
+  imports: [UserModel,
+  MulterModule.register({
+  dest: './upload'
+})
+],
   controllers: [UserController],
   providers: [
   UserService,
@@ -19,6 +25,7 @@ import TokenService from 'src/common/token/token.service';
   UserRepository,
   TokenService,
   JwtService,
+  S3Service,
   {
     provide: "REDIS_CLIENT",
     useFactory: async () => {

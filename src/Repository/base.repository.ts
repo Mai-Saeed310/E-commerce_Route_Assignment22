@@ -117,6 +117,16 @@ export abstract class BaseRepository<TDocument> {
     }
 }
 
+async findByIdAndDelete({
+  id,
+  options,
+}: {
+  id: Types.ObjectId;
+  options?: QueryOptions<TDocument>;
+}): Promise<HydratedDocument<TDocument> | null> {
+  return this.model.findByIdAndDelete(id, options);
+}
+
 }
 
  
