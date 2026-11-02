@@ -1,98 +1,194 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Project Name
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+E-commerce API (Route Task)
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+# Project Description
 
-## Description
+A RESTful back-end for an e-commerce store, built with **NestJS**, **TypeScript** and **MongoDB**.
+It covers user registration with email OTP, role-based access (user / admin),
+a product catalog (brands, categories, sub-categories, products), shopping cart, wishlist, coupons,
+and orders with cash or **Stripe** card payment.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Features
 
-## Project setup
+- **Authentication & authorization**
+  - Sign up with email confirmation via a one-time password (OTP) sent by email (OTP is stored hashed in Redis and expires after 2 minutes).
+  - Sign in returns JWT access and refresh tokens (access: 1 day, refresh: 1 year).
+  - Separate secret keys and token prefixes for `user` and `admin` roles.
+  - Route protection with `@Auth('admin')` / `@Auth('user')` (auth guard + roles guard).
+- **Catalog management**: brands, categories, sub-categories and products with auto-generated slugs, image upload, and soft-delete fields.
+- **Cart**: add/remove products and update quantities; subtotal is recalculated on every save.
+- **Wishlist**: add, list and remove products.
+- **Coupons**: percentage coupons (1–100) with a validity period; each user can use a coupon only once.
+- **Orders**: stock validation, coupon discount, cash or card payment, automatic stock decrement, and Stripe Checkout sessions with a webhook endpoint.
+- **File uploads**: Multer (memory or disk storage, image type and 5 MB size limits) and AWS S3 (upload, multipart upload, pre-signed URLs).
+- **Validation**: `class-validator` DTOs and Zod.
 
-```bash
-$ npm install
+## Tech Stack
+
+| Framework => NestJS 11, TypeScript |
+| Database =>MongoDB with Mongoose |
+| Cache / OTP store => Redis |
+| Auth => JWT (`@nestjs/jwt`), bcrypt |
+| Payments => Stripe |
+| File storage => AWS S3, Multer |
+| Email => Nodemailer |
+| Validation => class-validator, class-transformer, Zod |
+| Tooling => ESLint, Prettier, Jest, Supertest |
+
+## Project Structure
+
+```
+src/
+├── common/        # enums, auth guards, roles decorator, multer config, pipes, token service
+├── models/        # Mongoose schemas (User, Brand, Category, SubCategory, Product, Cart, Wishlist, Coupon, Order)
+├── Repository/    # data-access layer (one repository per model)
+├── modules/       # feature modules: users, brand, category, SubCategory, product, cart, whishlist, coupon, order
+├── redis/         # Redis module and service (OTP and token keys)
+├── utiliti/       # email (events/templates), hashing/encryption, S3 and Stripe services
+├── app.module.ts
+└── main.ts
 ```
 
-## Compile and run the project
+## Getting Started
+
+## Project Structure
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- A MongoDB database (local or Atlas)
+- A Redis instance
+- (Optional, for the related features) an AWS S3 bucket, a Stripe account and a Gmail/SMTP account
+
+### Installation
+
+```bash
+git clone https://github.com/Mai-Saeed310/E-commerce_Route_Task.git
+cd E-commerce_Route_Task
+npm install
+```
+
+### Run the project
 
 ```bash
 # development
-$ npm run start
+npm run start
 
 # watch mode
-$ npm run start:dev
+npm run start:dev
 
-# production mode
-$ npm run start:prod
+# production
+npm run build
+npm run start:prod
 ```
 
-## Run tests
+The server runs on `http://localhost:3000` by default.
 
-```bash
-# unit tests
-$ npm run test
+## Authentication
 
-# e2e tests
-$ npm run test:e2e
+Protected endpoints expect the token in the `Authorization` header, using the prefix that matches the role (the values of `PREFIX_USER` / `PREFIX_ADMIN` in your `.env`):
 
-# test coverage
-$ npm run test:cov
+```
+Authorization: <PREFIX> <access_token>
 ```
 
-## Deployment
+## API Endpoints
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Access: **Public** = no token, **User** / **Admin** = token with that role.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Users — `/users`
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+| Method | Endpoint                            | Access        | Description                                         |
+| ------ | ----------------------------------- | ------------- | --------------------------------------------------- |
+| POST   | `/users/sign-up`                    | Public        | Register a new account and send an OTP by email     |
+| POST   | `/users/confirm-email`              | Public        | Confirm the email with the OTP                      |
+| POST   | `/users/sign-in`                    | Public        | Sign in and receive access/refresh tokens           |
+| GET    | `/users/get-profile`                | Authenticated | Get the current user's profile                      |
+| GET    | `/users`                            | Admin         | List all users                                      |
+| POST   | `/users/upload-profile-picture`     | Authenticated | Upload a profile picture (field `attachment`)       |
+| POST   | `/users/upload-profile-picture-AWS` | Authenticated | Upload a profile picture to S3 (field `attachment`) |
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Brands — `/brand`
 
-## Resources
+| Method | Endpoint                  | Access | Description                                     |
+| ------ | ------------------------- | ------ | ----------------------------------------------- |
+| POST   | `/brand/creat-brand`      | Admin  | Create a brand with a logo (field `attachment`) |
+| PATCH  | `/brand/update-brand/:id` | Admin  | Update a brand                                  |
+| GET    | `/brand`                  | Public | List brands                                     |
+| DELETE | `/brand/:id`              | Admin  | Delete a brand                                  |
 
-Check out a few resources that may come in handy when working with NestJS:
+### Categories — `/category`
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Method | Endpoint                   | Access | Description       |
+| ------ | -------------------------- | ------ | ----------------- |
+| POST   | `/category/creat-category` | Admin  | Create a category |
+| PATCH  | `/category/update/:id`     | Admin  | Update a category |
+| GET    | `/category`                | Public | List categories   |
+| DELETE | `/category/:id`            | Admin  | Delete a category |
 
-## Support
+### Sub-categories — `/subCategory`
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+| Method | Endpoint                              | Access | Description           |
+| ------ | ------------------------------------- | ------ | --------------------- |
+| POST   | `/subCategory/creat-subCategory`      | Admin  | Create a sub-category |
+| PATCH  | `/subCategory/update-subCategory/:id` | Admin  | Update a sub-category |
+| GET    | `/subCategory`                        | Public | List sub-categories   |
+| DELETE | `/subCategory/:id`                    | Admin  | Delete a sub-category |
 
-## Stay in touch
+### Products — `/product`
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Method | Endpoint                      | Access | Description                  |
+| ------ | ----------------------------- | ------ | ---------------------------- |
+| POST   | `/product/create-product`     | Admin  | Create a product with images |
+| PATCH  | `/product/update-product/:id` | Admin  | Update a product             |
+| GET    | `/product`                    | Public | List products                |
+| DELETE | `/product/:id`                | Admin  | Delete a product             |
+
+### Cart — `/cart`
+
+| Method | Endpoint                           | Access | Description                    |
+| ------ | ---------------------------------- | ------ | ------------------------------ |
+| POST   | `/cart/creat-cart`                 | Admin  | Add a product to the cart      |
+| PATCH  | `/cart/update-quantity/:productId` | User   | Update a product's quantity    |
+| DELETE | `/cart/:productId`                 | User   | Remove a product from the cart |
+
+### Wishlist — `/wishlist`
+
+| Method | Endpoint                  | Access | Description                        |
+| ------ | ------------------------- | ------ | ---------------------------------- |
+| POST   | `/wishlist/wishlist-cart` | User   | Add a product to the wishlist      |
+| GET    | `/wishlist`               | User   | Get the wishlist                   |
+| DELETE | `/wishlist/:id`           | User   | Remove a product from the wishlist |
+
+### Coupons — `/coupon`
+
+| Method | Endpoint                | Access | Description                                         |
+| ------ | ----------------------- | ------ | --------------------------------------------------- |
+| POST   | `/coupon/create-coupon` | Admin  | Create a coupon (code, percentage, start/end dates) |
+
+### Orders — `/order`
+
+| Method | Endpoint                   | Access | Description                                                                     |
+| ------ | -------------------------- | ------ | ------------------------------------------------------------------------------- |
+| POST   | `/order/create-order`      | Admin  | Create an order from the cart (address, phone, payment method, optional coupon) |
+| POST   | `/order/payment-strip/:id` | Admin  | Create a Stripe Checkout session for a card order and return its URL            |
+| POST   | `/order/webhook`           | Public | Stripe webhook that marks the order as paid                                     |
+| POST   | `/order/refund/:id`        | Admin  | Refund an order                                                                 |
+
+## Order Flow
+
+1. Add products to the cart.
+2. `POST /order/create-order` — validates the coupon, the cart and product stock, then creates the order (`pending`), decrements stock, and records the coupon usage. For cash orders the cart is emptied.
+3. For card orders, `POST /order/payment-strip/:id` returns a Stripe Checkout URL; after payment, Stripe calls `/order/webhook` and the order is marked as paid.
+
+Order statuses: `pending`, `shipped`, `delivered`, `cancelled`. Payment statuses: `paid`, `unpaid`, `refunded`.
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED (private project).
+
+## Author
+
+Mai Saeed
+GitHub: https://github.com/Mai-Saeed310
